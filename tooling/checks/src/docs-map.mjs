@@ -90,9 +90,14 @@ export function checkMapIntegrity(root, mapPath, sections, files = repoFiles(roo
 /** Every service and app is described by at least one architecture document. */
 export function checkWorkspaceCoverage(mapPath, sections, workspaces) {
   const out = [];
+  // The root as a workspace (a single project, or an app at the root of a monorepo) is described
+  // by any source that is not inside another workspace.
+  const others = workspaces.filter((w) => w.path !== '.').map((w) => `${w.path}/`);
+  const covers = (ws, s) => (ws.path === '.'
+    ? s.sources.some((src) => !others.some((o) => src.startsWith(o)))
+    : s.patterns.some((re) => re.test(`${ws.path}/package.json`)));
   for (const ws of workspaces.filter((w) => w.kind === 'service' || w.kind === 'app')) {
-    const probe = `${ws.path}/package.json`;
-    if (!sections.some((s) => s.patterns.some((re) => re.test(probe)))) {
+    if (!sections.some((s) => covers(ws, s))) {
       out.push(finding('docs-map', mapPath, `${ws.kind} "${ws.path}" is not described by any document in the map`));
     }
   }

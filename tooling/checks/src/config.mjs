@@ -15,8 +15,12 @@ export const DEFAULT_CONFIG = {
   adrDir: 'architecture/decisions',
   rulesDir: 'rules',
   checks: {},
+  workspaces: [],
   docs: DEFAULT_DOCS,
 };
+
+export const ADOPTION_LEVELS = [0, 1, 2, 3];
+export const DEFAULT_BASELINE = '.quipu/baseline.json';
 
 /**
  * Reads `quipu.config.json` at the repository root.
@@ -54,4 +58,23 @@ export function checkLevel(root, config, name) {
     };
   }
   return { level: 'warn' };
+}
+
+/**
+ * The adoption level of a repository that adopted Quipu after its code existed
+ * (`"adoption": { "level": 1, "adr": "0001" }`). Every level is a decision, so it needs an
+ * existing ADR, like a downgraded check. Without `adoption` the repository was born with Quipu
+ * and every check runs in full, with no baseline.
+ */
+export function adoptionOf(root, config) {
+  const a = config.adoption;
+  if (!a) return null;
+  const baseline = a.baseline ?? DEFAULT_BASELINE;
+  if (!ADOPTION_LEVELS.includes(a.level)) {
+    return { level: 3, baseline, problem: `adoption level must be one of ${ADOPTION_LEVELS.join(', ')}` };
+  }
+  if (!a.adr || !adrExists(root, config, a.adr)) {
+    return { level: 3, baseline, problem: `adoption level ${a.level} has no existing ADR (set "adoption.adr" to an ADR number in ${config.adrDir})` };
+  }
+  return { level: a.level, baseline };
 }

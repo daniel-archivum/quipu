@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-/** The nearest folder, going up from `start`, whose package.json declares workspaces. */
+/** The nearest folder, going up from `start`, with quipu.config.json or a package.json declaring workspaces. */
 export function findRoot(start = process.cwd()) {
   let dir = resolve(start);
   for (;;) {
+    if (existsSync(join(dir, 'quipu.config.json'))) return dir;
     const pkg = join(dir, 'package.json');
     if (existsSync(pkg)) {
       try {

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { listWorkspaces } from '@quipu/checks/workspaces';
+import { listWorkspaces } from '../../checks/src/workspaces.mjs';
 
 /**
  * `quipu test-protected`: runs the tests of every workspace marked `"quipu": { "protected": true }`

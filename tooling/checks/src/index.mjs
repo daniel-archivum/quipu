@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { adrExists, checkLevel, loadConfig } from './config.mjs';
+import { adoptionOf, adrExists, checkLevel, loadConfig } from './config.mjs';
+import { applyBaseline, checkBaseline, readBaseline } from './baseline.mjs';
 import { listWorkspaces } from './workspaces.mjs';
 import { checkTaskContract } from './task-contract.mjs';
 import { checkBoundaries } from './boundaries.mjs';
@@ -15,7 +16,10 @@ import { finding } from './util.mjs';
 import { readFileSync } from 'node:fs';
 
 /** What `quipu-check all` runs. dist-secrets needs a build, docs-drift and manual-coverage need a base. */
-export const CHECKS = ['task-contract', 'boundaries', 'compose-ports', 'public-env', 'secrets', 'actions-pinned', 'docs-map', 'doc-refs', 'manual-style'];
+export const CHECKS = ['task-contract', 'boundaries', 'compose-ports', 'public-env', 'secrets', 'actions-pinned', 'docs-map', 'doc-refs', 'manual-style', 'baseline'];
+
+/** Documentation checks: at adoption levels 0 and 1 they report without blocking. */
+export const DOC_CHECKS = new Set(['docs-map', 'doc-refs', 'manual-style', 'manual-coverage', 'docs-drift']);
 
 /** Reads the pull request description from the GitHub event file, when there is one. */
 function prBody(eventPath) {
@@ -31,9 +35,12 @@ function prBody(eventPath) {
 export function runCheck(name, root, options = {}) {
   root = resolve(root);
   const config = loadConfig(root);
-  const { level, problem } = checkLevel(root, config, name);
+  // raw: the findings as the rules see them, before levels and baseline (to build a baseline).
+  const { level, problem } = options.raw ? { level: 'error' } : checkLevel(root, config, name);
+  const adoption = adoptionOf(root, config);
   const results = [];
   if (problem) results.push(finding('config', 'quipu.config.json', problem));
+  if (adoption?.problem) results.push(finding('config', 'quipu.config.json', adoption.problem));
   const workspaces = () => listWorkspaces(root);
   let found;
   switch (name) {
@@ -61,6 +68,7 @@ export function runCheck(name, root, options = {}) {
       }
       break;
     }
+    case 'baseline': found = checkBaseline(root, config, adoption, { base: options.base }); break;
     case 'doc-refs': found = checkDocRefs(root, config.docs.architectureDir); break;
     case 'manual-style': found = checkManualStyle(root, config.docs.manualDir, config.docs.manualLanguages, config.docs.manualAllowedTerms); break;
     case 'manual-coverage': found = checkManualCoverage(root, {
@@ -85,5 +93,19 @@ export function runCheck(name, root, options = {}) {
     }
     default: throw new Error(`unknown check "${name}"`);
   }
-  return results.concat(found.map((f) => ({ ...f, level: level === 'warn' ? 'warn' : f.level })));
+  found = found.map((f) => ({ ...f, level: level === 'warn' ? 'warn' : f.level }));
+  if (adoption && !adoption.problem && !options.raw) {
+    let baseline = null;
+    try {
+      baseline = readBaseline(root, adoption.baseline);
+    } catch {
+      // reported by the baseline check
+    }
+    found = applyBaseline(name, found, baseline, adoption.baseline, { complete: !options.path });
+    // Level 0 observes; level 1 blocks new problems except in the documentation.
+    if (adoption.level === 0 || (adoption.level === 1 && DOC_CHECKS.has(name))) {
+      found = found.map((f) => ({ ...f, level: 'warn' }));
+    }
+  }
+  return results.concat(found);
 }

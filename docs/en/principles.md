@@ -187,3 +187,17 @@ does it with a map and a gate.
    meet makes the product look less reliable than it is.
 5. One section per feature, with front matter, so a person or an assistant answering questions
    can fetch exactly the section it needs.
+
+## 11. Existing repositories adopt in steps
+
+A rule that fails on day one is switched off on day two. A repository that already has code
+adopts Quipu without moving it ([ADR-0010](../adr/0010-adopt-existing-repositories-with-a-baseline.md)).
+
+1. Adoption **changes no existing code**: it adds files, a marked block in the agent
+   instructions, and a manifest that lets it be undone exactly. *Verified by:* `quipu adopt --undo`.
+2. What the files state becomes configuration; what Quipu deduces becomes a **question** for a
+   person. *Why:* a wrong deduction written as configuration is a wrong fact everyone trusts.
+3. Today's problems go to a **baseline**: they warn, a new problem blocks. The baseline **only
+   shrinks**. *Verified by:* `quipu-check baseline`, which blocks an entry added without an ADR.
+4. Each **level** of adoption (observe, protect the new, living documentation, complete) is an
+   ADR of the project. Level 3 is the same gate a project born with Quipu has.

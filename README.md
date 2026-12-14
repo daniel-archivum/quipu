@@ -27,7 +27,8 @@ answers as decisions, and generates a project that already has:
 
 **Early.** What exists today: the principles, the decisions behind them, the generators for
 services, apps, packages, ADRs and business rules, and the checks that enforce the task contract,
-service boundaries and the security baseline. The interview, the infrastructure modules and the
+service boundaries and the security baseline, and `quipu adopt`, which applies all of it to a
+repository that already has code, with a baseline so that only new problems block. The interview, the infrastructure modules and the
 architecture graph are being built; the roadmap lives in the repository's issues.
 
 ## Start here

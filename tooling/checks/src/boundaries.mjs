@@ -34,7 +34,7 @@ export function checkBoundaries(root, workspaces) {
     if (ws.kind !== 'service') continue;
     for (const dep of Object.keys(depsOf(ws.manifest))) {
       if (services.has(dep) && dep !== ws.name) {
-        out.push(finding('boundaries', `${ws.path}/package.json`,
+        out.push(finding('boundaries', ws.source ?? `${ws.path}/package.json`,
           `service depends on service "${dep}"; move shared code to packages/ and talk through a contract`));
       }
     }
@@ -63,7 +63,7 @@ export function checkBoundaries(root, workspaces) {
         const key = [...cycle].sort().join('>');
         if (!reported.has(key)) {
           reported.add(key);
-          out.push(finding('boundaries', `${byName.get(name).path}/package.json`, `dependency cycle: ${cycle.join(' -> ')}`));
+          out.push(finding('boundaries', byName.get(name).source ?? `${byName.get(name).path}/package.json`, `dependency cycle: ${cycle.join(' -> ')}`));
         }
       } else if (!state.has(next)) {
         visit(next, [...stack, next]);

@@ -1,0 +1,80 @@
+# Quipu gate for a repository that adopted Quipu (`quipu adopt`). It runs next to the project's
+# own workflows and does not replace them: the project's CI keeps building and testing.
+# What blocks depends on the adoption level in quipu.config.json (each level is an ADR).
+name: Quipu
+
+on:
+  pull_request:
+    # `edited`: a justification added to the PR description re-runs the docs gate.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [{{branch}}]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quipu-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QUIPU_CHECK: node .quipu/tooling/checks/bin/quipu-check.mjs
+
+jobs:
+  checks:
+    name: Quipu checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Security baseline, task contract, boundaries and docs map (old problems warn, new ones block)
+        run: $QUIPU_CHECK all
+      - name: The baseline only shrinks (an entry added after adoption needs an ADR)
+        if: github.event_name == 'pull_request'
+        run: $QUIPU_CHECK baseline --base "origin/${{ github.base_ref }}"
+
+  docs:
+    name: Quipu docs
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write   # only to post the sticky comment with the drift report
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Documents that describe the changed code were updated or justified
+        id: drift
+        run: |
+          set +e
+          $QUIPU_CHECK docs-drift --base "origin/${{ github.base_ref }}" --event "$GITHUB_EVENT_PATH" --markdown .quipu/drift
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: Post the drift report as a sticky comment
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          for f in .quipu/drift/*.md; do
+            [ -f "$f" ] || continue
+            marker=$(head -n 1 "$f")
+            id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$f" > /dev/null
+            else
+              gh api "repos/$REPO/issues/$PR/comments" -F body=@"$f" > /dev/null
+            fi
+          done
+      - name: Manual coverage (new user features need a section in every manual language)
+        run: $QUIPU_CHECK manual-coverage --base "origin/${{ github.base_ref }}"
+      - name: Fail when a document was left behind without a reason
+        run: exit ${{ steps.drift.outputs.status }}

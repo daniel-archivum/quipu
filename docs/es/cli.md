@@ -20,6 +20,7 @@ repositorio.
 | `quipu pin-actions` | fija cada `uses: dueño/repo@tag` al hash de su commit |
 | `quipu test-protected` | ejecuta las pruebas de los workspaces marcados con `"quipu": { "protected": true }` |
 | `quipu branch-protection --repo dueño/nombre [--apply]` | muestra (o, con `--apply`, ejecuta) la llamada de `gh` que exige los checks y una revisión |
+| `quipu run <tarea> [--base <ref>]` | ejecuta una tarea del contrato (`lint`, `test`…) en cada workspace, npm o declarado en `quipu.config.json`; con `--base`, solo en los workspaces que cambiaron desde esa ref |
 
 Los generadores nunca sobrescriben un archivo.
 
@@ -42,6 +43,7 @@ código 1 cuando hay algún error.
 | `manual-style` | una sección del manual no tiene la forma esperada (qué es, escenarios con precondiciones, pasos y resultado esperado, solución de problemas) o contiene código o jerga técnica |
 | `manual-coverage` | una funcionalidad nueva del usuario no tiene sección en el manual (la que ya no la tenía solo genera aviso; pase `--base`) |
 | `docs-drift` | el cambio tocó código que un documento describe, y el documento no se actualizó ni se justificó (`--base`, `--event`, `--markdown <carpeta>` para el comentario en el PR) |
+| `baseline` | repositorios adoptados: la línea base es inválida, cita un ADR que no existe, creció sin ADR (`--base`) o no está vacía en el nivel 3 |
 
 Una línea puede excluirse de `secrets` con `quipu: allow-secret`, y un puerto puede ser público
 con `# quipu: public-port ADR-nnnn`. Ambas excepciones quedan visibles en la revisión, y la del
@@ -60,6 +62,38 @@ docs-unchanged: architecture/services/billing.md — solo cambió un mensaje de 
 Editar la descripción vuelve a ejecutar el job. La skill `docs-update` guía a un agente por los
 mismos pasos.
 
+## Adoptar Quipu en un repositorio existente
+
+Para un repositorio que ya tiene código ([ADR-0010](../adr/0010-adopt-existing-repositories-with-a-baseline.md)).
+En la raíz del repositorio, con un clon de Quipu:
+
+```bash
+node /ruta/a/quipu/tooling/cli/bin/quipu.mjs adopt --dry-run      # lo que crearía
+node /ruta/a/quipu/tooling/cli/bin/quipu.mjs adopt --lang es --level 1
+```
+
+| Comando | Hace |
+|---|---|
+| `quipu adopt [--level 0\|1\|2] [--lang en\|pt-BR\|es] [--docs-dir <carpeta>] [--yes] [--dry-run]` | detecta lenguajes, unidades de código, infraestructura, CI, ADRs y archivos de agente; configura lo que los archivos afirman; crea las carpetas de documentación, un documento de arquitectura `planificado` por unidad, el ADR de la adopción, la línea base, `.quipu/adoption-report.md` y `.quipu/answers.json`; copia el tooling a `.quipu/tooling/`; agrega el workflow `quipu.yml` en repositorios de GitHub |
+| `quipu adopt --update [--yes]` | aplica las respuestas, configura las unidades que aparecieron después, depura la línea base y actualiza la copia del tooling |
+| `quipu adopt --undo [--force]` | quita lo que la adopción agregó; los archivos que el equipo editó después se quedan, salvo con `--force` |
+| `quipu baseline prune` | quita de la línea base los problemas corregidos |
+
+- **Nada de lo existente se reescribe.** Solo archivos nuevos, más un bloque entre
+  `<!-- quipu:start -->` y `<!-- quipu:end -->` en `AGENTS.md` y `CLAUDE.md`. Si `architecture/` o
+  `manual/` ya existen, usa `--docs-dir` (por ejemplo `docs/quipu`). Los ADRs existentes numerados
+  `NNNN-` se conservan, con su numeración, y el ADR de la adopción toma el número siguiente.
+- **Detectado o inferido.** Un Dockerfile o una configuración de Vite afirman qué es una carpeta;
+  una carpeta dentro de `libs/` solo lo sugiere. Lo inferido se vuelve pregunta; `--yes` acepta
+  todas las sugerencias. El tipo de servicio siempre se pregunta. `.quipuignore` (como
+  `.gitignore`) oculta rutas de la detección.
+- **Niveles:** 0 observa; 1 bloquea problemas nuevos, salvo en la documentación; 2 bloquea todo
+  problema nuevo; 3 exige la línea base vacía. Subir de nivel es un ADR nuevo.
+- **Línea base:** los problemas de hoy advierten, los nuevos bloquean. Solo se achica; una entrada
+  agregada después necesita `"adr"` con un ADR que exista. Una unidad configurada después, por una
+  respuesta, trae los problemas que ya tenía bajo el ADR de la adopción.
+- Desde entonces los checks corren desde la copia: `node .quipu/tooling/checks/bin/quipu-check.mjs all`.
+
 ## Configuración
 
 `quipu.config.json` en la raíz del repositorio:
@@ -70,6 +104,8 @@ mismos pasos.
   "rulesDir": "rules",
   "language": "en",
   "checks": { "actions-pinned": { "level": "warn", "adr": "0007" } },
+  "workspaces": [{ "path": "api", "kind": "service", "type": "api", "tasks": { "lint": "ruff check .", "test": "pytest" } }],
+  "adoption": { "level": 1, "adr": "0002", "baseline": ".quipu/baseline.json" },
   "docs": {
     "architectureDir": "architecture",
     "maps": { "architecture": "architecture/_meta/map.yaml", "manual": "manual/_meta/map.yaml" },
@@ -82,6 +118,11 @@ mismos pasos.
 ```
 
 Un check solo puede bajarse a `warn` con un `adr` que exista.
+
+`workspaces` declara unidades de código sin moverlas (lo usan los repositorios adoptados; una
+entrada con la ruta de un workspace npm agrega o reemplaza el tipo, el tipo de servicio y las
+tareas). `adoption` solo existe en repositorios adoptados, y su nivel necesita un ADR que exista,
+como un check rebajado.
 
 ## Servicios Python
 

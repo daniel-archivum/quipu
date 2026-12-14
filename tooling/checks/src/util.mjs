@@ -4,6 +4,8 @@ import { join, relative, sep } from 'node:path';
 export const IGNORED_DIRS = new Set([
   'node_modules', '.git', '.turbo', 'dist', 'build', 'coverage', '.venv', 'venv',
   '__pycache__', '.terraform', '.next', '.pytest_cache', '.ruff_cache', '.mypy_cache',
+  // Quipu's own folder in adopted repositories: baseline, reports and the copy of the tooling.
+  '.quipu',
 ]);
 
 /** Walks `dir` recursively and returns file paths, skipping generated and vendored folders. */

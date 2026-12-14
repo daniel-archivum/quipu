@@ -35,25 +35,27 @@ function hasTypes(dir) {
 export function checkTaskContract(workspaces) {
   const out = [];
   for (const ws of workspaces) {
-    const file = `${ws.path}/package.json`;
+    const file = ws.source ?? `${ws.path}/package.json`;
+    // Declared workspaces share quipu.config.json: the path keeps each finding distinct.
+    const at = ws.declared ? `${ws.path}: ` : '';
     const scripts = ws.manifest.scripts ?? {};
     if (!ws.kind) {
-      out.push(finding('task-contract', file, `missing "quipu.kind" (one of: ${KINDS.join(', ')})`));
+      out.push(finding('task-contract', file, `${at}missing "quipu.kind" (one of: ${KINDS.join(', ')})`));
       continue;
     }
     if (!KINDS.includes(ws.kind)) {
-      out.push(finding('task-contract', file, `unknown quipu.kind "${ws.kind}" (one of: ${KINDS.join(', ')})`));
+      out.push(finding('task-contract', file, `${at}unknown quipu.kind "${ws.kind}" (one of: ${KINDS.join(', ')})`));
       continue;
     }
     if (ws.kind === 'service' && !SERVICE_TYPES.includes(ws.manifest.quipu?.type)) {
-      out.push(finding('task-contract', file, `service needs "quipu.type" (one of: ${SERVICE_TYPES.join(', ')})`));
+      out.push(finding('task-contract', file, `${at}service needs "quipu.type" (one of: ${SERVICE_TYPES.join(', ')})`));
     }
     const required = [...ALWAYS];
     if (hasTypes(ws.dir)) required.push('typecheck');
     if (ws.kind === 'app') required.push('build');
     if (ws.manifest.quipu?.externalDependencies) required.push('test:integration');
     for (const task of required) {
-      if (!scripts[task]) out.push(finding('task-contract', file, `missing task "${task}"`));
+      if (!scripts[task]) out.push(finding('task-contract', file, `${at}missing task "${task}"`));
     }
     if (scripts.test && !walk(ws.dir).some(isTestFile)) {
       out.push(finding('task-contract', ws.path, 'has a "test" task but no test file'));

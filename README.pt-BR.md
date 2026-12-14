@@ -29,7 +29,9 @@ respostas como decisões e gera um projeto que já tem:
 
 **Início.** O que existe hoje: os princípios, as decisões por trás deles, os geradores de
 serviços, apps, pacotes, ADRs e regras de negócio, e os checks que fazem valer o contrato de
-tarefas, as fronteiras entre serviços e a base de segurança. A entrevista, os módulos de
+tarefas, as fronteiras entre serviços e a base de segurança, e o `quipu adopt`, que aplica tudo
+isso a um repositório que já tem código, com uma linha de base para que só problemas novos
+bloqueiem. A entrevista, os módulos de
 infraestrutura e o grafo da arquitetura estão sendo construídos; o roadmap fica nas issues do
 repositório.
 

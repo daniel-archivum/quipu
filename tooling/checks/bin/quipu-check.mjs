@@ -19,6 +19,7 @@ Checks:
   manual-style    user manual sections have the required shape and no code jargon
   manual-coverage every user-facing feature has a manual section (new ones block; --base to compare)
   docs-drift      code changed without its documents: update them or justify in the PR description
+  baseline        adopted repositories: the baseline is valid and never grows without an ADR (--base)
   all             every check above except dist-secrets, manual-coverage and docs-drift`;
 
 const args = process.argv.slice(2);
@@ -35,10 +36,11 @@ if (!name || name === '--help' || name === '-h') {
 
 const root = opt('--root') ?? process.cwd();
 const names = name === 'all' ? CHECKS : [name];
+const base = opt('--base');
 let results;
 try {
   results = names.flatMap((n) => {
-    const options = { path: opt('--path'), base: opt('--base'), event: opt('--event'), map: opt('--map') };
+    const options = { path: opt('--path'), base, event: opt('--event'), map: opt('--map') };
     const found = runCheck(n, root, options);
     const dir = opt('--markdown');
     if (dir && options.summaries) {

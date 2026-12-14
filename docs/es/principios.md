@@ -197,3 +197,20 @@ documentación escrita a mano se queda atrás. Quipu lo hace con un mapa y un ga
    un bug que quizá nunca encuentre hace que el producto parezca menos confiable de lo que es.
 5. Una sección por funcionalidad, con front matter, para que una persona o un asistente que
    responde dudas obtenga exactamente la sección que necesita.
+
+## 11. Los repositorios existentes adoptan por escalones
+
+Una regla que reprueba el primer día se apaga el segundo. Un repositorio que ya tiene código adopta
+Quipu sin mover ese código ([ADR-0010](../adr/0010-adopt-existing-repositories-with-a-baseline.md)).
+
+1. La adopción **no modifica código existente**: agrega archivos, un bloque marcado en las
+   instrucciones para agentes y un manifiesto que permite deshacerla con exactitud. *Verificado
+   por:* `quipu adopt --undo`.
+2. Lo que los archivos afirman se vuelve configuración; lo que Quipu deduce se vuelve **pregunta**
+   para una persona. *Por qué:* una deducción errónea guardada como configuración es un hecho
+   erróneo en el que todos confían.
+3. Los problemas de hoy van a una **línea base**: advierten, un problema nuevo bloquea. La línea
+   base **solo se achica**. *Verificado por:* `quipu-check baseline`, que bloquea una entrada
+   agregada sin ADR.
+4. Cada **nivel** de adopción (observar, proteger lo nuevo, documentación viva, completo) es un ADR
+   del proyecto. El nivel 3 es el mismo gate de un proyecto que nació con Quipu.

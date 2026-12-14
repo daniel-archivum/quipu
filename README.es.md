@@ -30,7 +30,9 @@ registra las respuestas como decisiones y genera un proyecto que ya tiene:
 
 **Inicio.** Lo que existe hoy: los principios, las decisiones detrás de ellos, los generadores de
 servicios, apps, paquetes, ADRs y reglas de negocio, y los checks que hacen cumplir el contrato
-de tareas, las fronteras entre servicios y la base de seguridad. La entrevista, los módulos de
+de tareas, las fronteras entre servicios y la base de seguridad, y `quipu adopt`, que aplica todo
+esto a un repositorio que ya tiene código, con una línea base para que solo los problemas nuevos
+bloqueen. La entrevista, los módulos de
 infraestructura y el grafo de la arquitectura se están construyendo; el roadmap vive en las
 issues del repositorio.
 

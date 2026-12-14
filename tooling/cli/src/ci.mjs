@@ -21,13 +21,14 @@ export function lsRemote(repo, tag) {
  * because a tag can be moved to malicious code and a commit hash cannot. Already pinned
  * references are left alone. Returns the references it could not resolve.
  */
-export function pinActions(root, resolve = lsRemote) {
+export function pinActions(root, resolve = lsRemote, { only } = {}) {
   const dir = join(root, '.github', 'workflows');
   if (!existsSync(dir)) return { pinned: 0, unresolved: [] };
   const cache = new Map();
   let pinned = 0;
   const unresolved = [];
-  for (const name of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
+  // `only`: pin just these workflow file names (adoption never rewrites the project's own workflows).
+  for (const name of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f) && (!only || only.includes(f)))) {
     const file = join(dir, name);
     const lines = readFileSync(file, 'utf8').split('\n').map((line) => {
       const m = line.match(USES);
