@@ -28,6 +28,9 @@ OpenTofu, and an architecture graph that grows with the code. The rules are in
    is compatible with Apache-2.0
    ([ADR-0006](docs/adr/0006-reference-external-security-skills.md)).
 8. **No secret in the repository**, not even in examples: use obviously fake values.
+9. **Documentation moves with the code.** When the Docs check lists a document, update it in the
+   same PR or justify it in the PR description (`docs-unchanged: <document> — <reason>`), after
+   opening and reading it. The skill `.agents/skills/docs-update` has the steps.
 
 ## Layout
 

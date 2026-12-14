@@ -151,3 +151,44 @@ Separável por construção, granular por critério.
 4. A entrevista e os geradores são uma **CLI**; as skills dos agentes só conduzem a CLI.
 5. **Nenhuma regra depende de hook de agente.** Os gates moram nos hooks do git e no CI; hooks de
    agente são aceleradores opcionais.
+
+## 9. A documentação de arquitetura cresce com o código
+
+Nenhuma ferramenta pronta garante isso: ferramentas de IA conseguem rascunhar a atualização, e
+documentação gerada pode ser comparada no CI, mas nada bloqueia o merge quando a documentação
+escrita à mão fica para trás. O Quipu faz isso com um mapa e um gate.
+
+1. Todo documento de arquitetura está num **mapa de documentação** com o código que ele descreve.
+   `quipu new service` e `quipu new app` criam o documento e a entrada no mapa.
+   *Verificado por:* `quipu-check docs-map`: todo documento existe, todo glob ainda casa com um
+   arquivo, todo serviço e app está descrito.
+2. Em todo pull request, o check **Docs** lista os documentos cujo código mudou. Cada um é
+   atualizado no mesmo PR, ou mantido de propósito com uma linha na descrição do PR:
+   `docs-unchanged: <documento> — <motivo>`. Sem uma das duas, o merge fica bloqueado.
+   *Por quê:* sem o motivo, quem revisa não distingue "decidiu não atualizar" de "não viu".
+   *Verificado por:* `quipu-check docs-drift`, com um comentário fixo no PR.
+3. As referências a código (`caminho`, `caminho:linha`, `caminho::simbolo`) resolvem. Prefira
+   `caminho::simbolo`: as linhas se deslocam e a referência continua "resolvendo" no lugar errado.
+   *Verificado por:* `quipu-check doc-refs`.
+4. **Check verde não é revisão feita.** O check compara caminhos, não significado. Antes de
+   fechar o PR, releia o fluxo procurando afirmações de estado ("ainda não", "hoje é zero") e
+   contratos que a mudança tornou ambíguos.
+5. Um agente pode rascunhar as atualizações (skill `docs-update`), mas quem decide é uma pessoa.
+
+## 10. O manual do usuário faz parte do produto
+
+1. Toda funcionalidade que o usuário vê está registrada em `product/features.json` com
+   `"audience": "user"` e tem uma **seção do manual** em cada idioma do manual. O
+   `quipu new feature` cria as duas coisas.
+   *Verificado por:* `quipu-check manual-coverage`: funcionalidade nova sem seção bloqueia; a que
+   já estava sem seção antes da mudança só gera aviso.
+2. Cada seção está ligada ao código que descreve, e o mesmo gate Docs pede que ela seja
+   atualizada ou justificada quando esse código muda.
+3. É escrito para quem usa o produto: o que é; cenários com pré-condições por extenso, passo a
+   passo e resultado esperado; alertas; solução de problemas. Sem código e sem jargão técnico.
+   *Verificado por:* `quipu-check manual-style`.
+4. **Alertas** são comportamento intencional. Um defeito real nunca é alerta: vai para
+   **Solução de problemas** e vira uma issue. *Por quê:* avisar todo usuário sobre um bug que ele
+   talvez nunca encontre faz o produto parecer menos confiável do que é.
+5. Uma seção por funcionalidade, com front matter, para que uma pessoa ou um assistente que
+   responde dúvidas busque exatamente a seção de que precisa.

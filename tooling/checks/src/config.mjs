@@ -2,10 +2,20 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { readJson } from './util.mjs';
 
+export const DEFAULT_DOCS = {
+  architectureDir: 'architecture',
+  maps: { architecture: 'architecture/_meta/map.yaml', manual: 'manual/_meta/map.yaml' },
+  manualDir: 'manual',
+  manualLanguages: ['en'],
+  manualAllowedTerms: [],
+  featuresFile: 'product/features.json',
+};
+
 export const DEFAULT_CONFIG = {
   adrDir: 'architecture/decisions',
   rulesDir: 'rules',
   checks: {},
+  docs: DEFAULT_DOCS,
 };
 
 /**
@@ -18,7 +28,9 @@ export const DEFAULT_CONFIG = {
 export function loadConfig(root) {
   const path = join(root, 'quipu.config.json');
   const user = existsSync(path) ? readJson(path) : {};
-  return { ...DEFAULT_CONFIG, ...user, checks: { ...(user.checks ?? {}) } };
+  const docs = { ...DEFAULT_DOCS, ...(user.docs ?? {}) };
+  docs.maps = { ...DEFAULT_DOCS.maps, ...(user.docs?.maps ?? {}) };
+  return { ...DEFAULT_CONFIG, ...user, checks: { ...(user.checks ?? {}) }, docs };
 }
 
 export function adrExists(root, config, id) {

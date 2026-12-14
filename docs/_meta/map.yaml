@@ -1,0 +1,16 @@
+# Docs map: each Quipu document and the code it describes.
+# Checked by quipu-check docs-map and docs-drift. Only "- doc:" and "sources: [..]" lines.
+version: 1
+sections:
+  - doc: docs/en/cli.md
+    sources: [tooling/cli/bin/**, tooling/cli/src/**, tooling/checks/bin/**, tooling/runners/python.mjs]
+  - doc: docs/pt-BR/cli.md
+    sources: [tooling/cli/bin/**, tooling/cli/src/**, tooling/checks/bin/**, tooling/runners/python.mjs]
+  - doc: docs/es/cli.md
+    sources: [tooling/cli/bin/**, tooling/cli/src/**, tooling/checks/bin/**, tooling/runners/python.mjs]
+  - doc: docs/en/principles.md
+    sources: [tooling/checks/src/**, tooling/cli/templates/**]
+  - doc: docs/pt-BR/principios.md
+    sources: [tooling/checks/src/**, tooling/cli/templates/**]
+  - doc: docs/es/principios.md
+    sources: [tooling/checks/src/**, tooling/cli/templates/**]

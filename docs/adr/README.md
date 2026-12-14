@@ -15,3 +15,5 @@ the old one, and the old one is annotated with a link to its successor.
 | [0005](0005-apache-license-and-three-languages.md) | Apache-2.0 and documentation in three languages | Accepted |
 | [0006](0006-reference-external-security-skills.md) | Reference external security skills instead of copying them | Accepted |
 | [0007](0007-own-workflows-pinned-by-tag-until-resolved.md) | Quipu's own workflows pinned by tag until the hashes are resolved | Accepted (temporary) |
+| [0008](0008-docs-gate-blocks-with-a-written-reason.md) | The docs gate blocks, and a written reason is the way through | Accepted |
+| [0009](0009-user-manual-as-a-gated-artifact.md) | The user manual is a gated artifact, keyed by a features registry | Accepted |

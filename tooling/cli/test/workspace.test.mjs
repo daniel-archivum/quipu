@@ -39,6 +39,8 @@ test('an api service gets only its own files, with the name and port filled in',
     'services/billing/src/app.mjs',
     'services/billing/src/main.mjs',
     'services/billing/test/app.test.mjs',
+    'architecture/services/billing.md',
+    'architecture/_meta/map.yaml',
   ]);
   const compose = readFileSync(join(root, 'services/billing/compose.yaml'), 'utf8');
   assert.match(compose, /"127\.0\.0\.1:8181:8181"/);

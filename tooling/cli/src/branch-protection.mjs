@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 
 /** Job names of the quality-gate workflow (templates/project/.github/workflows/quality-gate.yml). */
-export const REQUIRED_CHECKS = ['Checks', 'Tests (affected)', 'Protected tests', 'Secret scan'];
+export const REQUIRED_CHECKS = ['Checks', 'Tests (affected)', 'Protected tests', 'Secret scan', 'Docs'];
 
 /**
  * Branch protection for the default branch (principles §3): required checks, one review,

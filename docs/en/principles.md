@@ -147,3 +147,43 @@ Separable by construction, granular by criterion.
 4. The interview and generators are a **CLI**; agent skills only drive the CLI.
 5. **No rule depends on an agent hook.** Gates live in git hooks and CI; agent hooks are
    optional accelerators.
+
+## 9. Architecture documentation grows with the code
+
+No off-the-shelf tool guarantees this: AI tools can draft an update, and generated docs can be
+compared in CI, but nothing blocks a merge when hand-written documentation falls behind. Quipu
+does it with a map and a gate.
+
+1. Every architecture document is listed in a **docs map** with the code it describes.
+   `quipu new service` and `quipu new app` create the document and its map entry.
+   *Verified by:* `quipu-check docs-map`: every document exists, every glob still matches a file,
+   every service and app is described.
+2. On every pull request, the **Docs** check lists the documents whose code changed. Each one is
+   updated in the same PR, or kept unchanged on purpose with a line in the PR description:
+   `docs-unchanged: <document> — <reason>`. Without one of the two, the merge is blocked.
+   *Why:* a reviewer cannot tell "decided not to update" from "did not see" without the reason.
+   *Verified by:* `quipu-check docs-drift`, with a sticky comment on the PR.
+3. Code references (`path`, `path:line`, `path::symbol`) resolve. Prefer `path::symbol`: lines
+   move and the reference keeps "resolving" to the wrong place.
+   *Verified by:* `quipu-check doc-refs`.
+4. **A green check is not a review.** The check matches paths, not meaning. Before closing the
+   PR, reread the flow for statements of state ("not yet", "zero today") and contracts the change
+   made ambiguous.
+5. An agent can draft the updates (skill `docs-update`), but a person decides.
+
+## 10. The user manual is part of the product
+
+1. Every feature users see is registered in `product/features.json` with `"audience": "user"`,
+   and has a **manual section** in every manual language. `quipu new feature` creates both.
+   *Verified by:* `quipu-check manual-coverage`: a new user feature without a section blocks;
+   one that already lacked a section before the change only warns.
+2. Each section is mapped to the code it describes, and the same Docs gate asks for it to be
+   updated or justified when that code changes.
+3. It is written for the person using the product: what it is; scenarios with preconditions
+   stated in full, steps and expected result; alerts; troubleshooting. No code and no technical
+   jargon. *Verified by:* `quipu-check manual-style`.
+4. **Alerts** are intended behavior. A real defect is never an alert: it goes to
+   **Troubleshooting** and becomes an issue. *Why:* warning every user about a bug they may never
+   meet makes the product look less reliable than it is.
+5. One section per feature, with front matter, so a person or an assistant answering questions
+   can fetch exactly the section it needs.

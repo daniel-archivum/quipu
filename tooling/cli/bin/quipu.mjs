@@ -4,7 +4,8 @@ import { findRoot } from '../src/project.mjs';
 import { newApp, newPackage, newService } from '../src/workspace.mjs';
 import { newAdr, newRule } from '../src/records.mjs';
 import { branchProtection } from '../src/branch-protection.mjs';
-import { addCi, pinActions } from '../src/ci.mjs';
+import { addCi, addDocs, pinActions } from '../src/ci.mjs';
+import { newFeature } from '../src/docs.mjs';
 import { testProtected } from '../src/protected.mjs';
 
 const USAGE = `Usage:
@@ -13,7 +14,10 @@ const USAGE = `Usage:
   quipu new package <name>                 shared code or contracts
   quipu new adr "<title>" [--lang en|pt-BR|es]
   quipu new rule <domain> "<title>" [--lang en|pt-BR|es]
-  quipu add ci                             quality-gate workflow, deploy template and git hooks
+  quipu new feature <area.name> "<title>" [--audience user|internal] [--sources "a/**,b/**"]
+  quipu add docs [--lang en|pt-BR|es]      architecture and manual folders, maps and features file
+  quipu add ci                             quality-gate workflow (with the docs gate), PR template,
+                                           deploy template and git hooks
   quipu pin-actions                        pin every GitHub Action to a commit hash
   quipu test-protected                     run the tests of workspaces marked protected
   quipu branch-protection --repo owner/name [--branch main] [--apply]`;
@@ -50,6 +54,11 @@ try {
     show(newAdr(root, rest.join(' '), { lang: flags.lang }));
   } else if (cmd === 'new' && what === 'rule') {
     show(newRule(root, rest[0], rest.slice(1).join(' '), { lang: flags.lang }));
+  } else if (cmd === 'new' && what === 'feature') {
+    const sources = typeof flags.sources === 'string' ? flags.sources.split(',').map((x) => x.trim()).filter(Boolean) : [];
+    show(newFeature(root, rest[0], rest.slice(1).join(' '), { audience: flags.audience, sources }));
+  } else if (cmd === 'add' && what === 'docs') {
+    show(addDocs(root, typeof flags.lang === 'string' ? flags.lang : undefined));
   } else if (cmd === 'add' && what === 'ci') {
     show(addCi(root));
   } else if (cmd === 'pin-actions') {

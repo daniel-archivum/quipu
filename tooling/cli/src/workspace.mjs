@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from './render.mjs';
 import { NAME } from './project.mjs';
+import { architectureStub } from './docs.mjs';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
 export const SERVICE_TYPES = ['api', 'worker', 'scheduled-job'];
@@ -22,9 +23,10 @@ export function newService(root, name, { type = 'api', lang = 'node', port = 808
   if (!Number.isInteger(Number(port)) || port < 1024 || port > 65535) throw new Error('--port must be between 1024 and 65535');
   const dest = join(root, 'services', name);
   if (existsSync(dest)) throw new Error(`services/${name} already exists`);
-  return render(join(TEMPLATES, `service-${lang}`), dest, {
+  const files = render(join(TEMPLATES, `service-${lang}`), dest, {
     name, type, port, module: name.replace(/-/g, '_'),
   });
+  return [...files, ...architectureStub(root, { name, kind: 'service', folder: 'services' })];
 }
 
 /** `quipu new app <name>`: a static SPA (principles §6.4). */
@@ -32,7 +34,8 @@ export function newApp(root, name) {
   checkName(name);
   const dest = join(root, 'apps', name);
   if (existsSync(dest)) throw new Error(`apps/${name} already exists`);
-  return render(join(TEMPLATES, 'app-spa'), dest, { name });
+  const files = render(join(TEMPLATES, 'app-spa'), dest, { name });
+  return [...files, ...architectureStub(root, { name, kind: 'app', folder: 'apps' })];
 }
 
 /** `quipu new package <name>`: shared code and contracts live here, never in a service. */

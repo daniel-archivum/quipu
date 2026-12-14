@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from './render.mjs';
 
@@ -47,6 +47,31 @@ export function pinActions(root, resolve = lsRemote) {
     writeFileSync(file, lines.join('\n'));
   }
   return { pinned, unresolved };
+}
+
+const PROJECT_DOCS = fileURLToPath(new URL('../templates/project-docs/', import.meta.url));
+
+/**
+ * `quipu add docs [--lang en|pt-BR|es]`: the architecture and manual folders with their guides,
+ * empty maps and the features file, so the Docs check has something to read from day one.
+ */
+export function addDocs(root, lang = 'en') {
+  if (!['en', 'pt-BR', 'es'].includes(lang)) throw new Error('--lang must be en, pt-BR or es');
+  const files = render(join(PROJECT_DOCS, lang), root, {});
+  const features = join(root, 'product', 'features.json');
+  if (!existsSync(features)) {
+    mkdirSync(dirname(features), { recursive: true });
+    writeFileSync(features, '[]\n');
+    files.push(features);
+  }
+  for (const [what, map] of [['architecture', 'architecture/_meta/map.yaml'], ['manual', 'manual/_meta/map.yaml']]) {
+    const file = join(root, map);
+    if (existsSync(file)) continue;
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `# Docs map: each ${what} document and the code it describes.\n# Checked by quipu-check docs-map and docs-drift. Only "- doc:" and "sources: [..]" lines.\nversion: 1\nsections:\n`);
+    files.push(file);
+  }
+  return files;
 }
 
 /** `quipu add ci`: the quality gate, an OIDC deploy template and the git hooks, pinned. */
