@@ -1,0 +1,15 @@
+node_modules/
+.turbo/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+crash.log
+__pycache__/
+.venv/
+.DS_Store

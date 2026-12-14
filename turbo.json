@@ -1,0 +1,15 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "lint": { "outputs": [] },
+    "typecheck": { "dependsOn": ["^build"], "outputs": [] },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!.venv/**", "!**/__pycache__/**"],
+      "outputs": []
+    },
+    "test:integration": { "dependsOn": ["^build"], "cache": false },
+    "security": { "outputs": [] },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] }
+  }
+}

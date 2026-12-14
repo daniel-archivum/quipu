@@ -1,0 +1,28 @@
+{
+  "name": "quipu",
+  "private": true,
+  "description": "Architecture-first foundation for new projects.",
+  "license": "Apache-2.0",
+  "packageManager": "npm@10.9.2",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*",
+    "tooling/*"
+  ],
+  "scripts": {
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:changed": "turbo run test --affected",
+    "test:integration": "turbo run test:integration",
+    "security": "turbo run security",
+    "build": "turbo run build"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
