@@ -1,0 +1,7 @@
+{
+  "adrDir": "docs/adr",
+  "language": "en",
+  "checks": {
+    "actions-pinned": { "level": "warn", "adr": "0007" }
+  }
+}

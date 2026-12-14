@@ -1,0 +1,6 @@
+[
+  {
+    "name": "VITE_API_URL",
+    "reason": "Public URL of the API layer. The browser must know it; it grants nothing by itself."
+  }
+]

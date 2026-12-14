@@ -1,0 +1,3 @@
+# Everything prefixed with VITE_ is shipped to the browser and is public.
+# Every name here must be listed in public-env.json with the reason it is safe to be public.
+VITE_API_URL=http://127.0.0.1:8080

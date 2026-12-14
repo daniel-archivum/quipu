@@ -27,13 +27,16 @@ respostas como decisões e gera um projeto que já tem:
 
 ## Estado
 
-**Desenho inicial.** O que existe hoje são os princípios e as decisões por trás deles. A
-entrevista, os geradores, os checks e os módulos de infraestrutura estão sendo construídos; o
-roadmap fica nas issues do repositório.
+**Início.** O que existe hoje: os princípios, as decisões por trás deles, os geradores de
+serviços, apps, pacotes, ADRs e regras de negócio, e os checks que fazem valer o contrato de
+tarefas, as fronteiras entre serviços e a base de segurança. A entrevista, os módulos de
+infraestrutura e o grafo da arquitetura estão sendo construídos; o roadmap fica nas issues do
+repositório.
 
 ## Comece por aqui
 
 - [Princípios](docs/pt-BR/principios.md): as regras com que todo projeto gerado começa, e por quê.
+- [Comandos e checks](docs/pt-BR/cli.md): os geradores e checks que já existem.
 - [Decisões](docs/adr/README.md) (em inglês): por que o Quipu é construído assim.
 - [Como contribuir](CONTRIBUTING.md) (em inglês)
 

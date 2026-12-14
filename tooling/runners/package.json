@@ -1,0 +1,20 @@
+{
+  "name": "@quipu/runners",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Task runners that let any language implement Quipu's task contract.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "quipu-run-python": "python.mjs",
+    "quipu-node-lint": "node-lint.mjs"
+  },
+  "quipu": {
+    "kind": "tooling"
+  },
+  "scripts": {
+    "lint": "node node-lint.mjs .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "security": "node ../checks/bin/quipu-check.mjs secrets --path ."
+  }
+}

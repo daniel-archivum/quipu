@@ -66,7 +66,7 @@ Os gates **bloqueiam por padrão**. Rebaixar um gate para "só avisa" exige um A
 4. **Testes protegidos** (fronteiras de segurança, autorização, contratos congelados) rodam
    sempre, fora do `--affected`.
 5. Workspace sem tarefa `test`, ou com zero testes, reprova o PR.
-   *Verificado por:* `task-contract` *(planejado)*.
+   *Verificado por:* `quipu-check task-contract`.
 
 ## 5. Serviços, não um monólito
 
@@ -80,6 +80,8 @@ Separável por construção, granular por critério.
 4. Os serviços conversam só por **contratos versionados** (OpenAPI para HTTP, AsyncAPI para
    filas) em `packages/contracts`.
 5. Sem dependência em ciclo entre serviços.
+   *Verificado por (2, 5):* `quipu-check boundaries`, para imports de JavaScript e TypeScript e
+   dependências entre workspaces.
 6. Todo serviço nasce com: health check, limite de memória e CPU, timeouts menores que os de
    quem o chama, consumidores idempotentes com retentativa e fila de mensagens mortas,
    rastreamento distribuído.
@@ -97,6 +99,8 @@ Separável por construção, granular por critério.
      em `0.0.0.0` fica exposta mesmo com o firewall "fechado".
    - SSH só com chave, sem login de root e, de preferência, não público (VPN ou túnel com
      autenticação).
+   *Verificado por:* `quipu-check compose-ports`; uma exceção exige `# quipu: public-port ADR-nnnn`
+   na linha, citando um ADR que exista.
 2. **Uma camada de borda entre o usuário e a infraestrutura** sempre que possível (Cloudflare,
    CloudFront + WAF, Azure Front Door, Cloud Armor…): TLS, WAF, proteção contra DDoS, limite de
    requisições, origem escondida. A origem aceita tráfego **só da borda**; um túnel sem porta de
@@ -105,6 +109,8 @@ Separável por construção, granular por critério.
    feita para ser pública. Três camadas: varredura de segredos antes do commit e no CI; lista
    permitida das variáveis expostas ao front; varredura do artefato gerado (`dist/`).
    *Por quê:* padrão do `.gitignore` deixa passar o nome real do arquivo; o scanner não.
+   *Verificado por:* `quipu-check secrets` e gitleaks no CI; `quipu-check public-env`;
+   `quipu-check dist-secrets` no `build` de todo app.
 4. **Prefira SPA estática** quando o produto permitir: arquivos estáticos numa CDN, sem servidor
    de aplicação exposto, sem código de servidor onde um segredo possa vazar. O front nunca fala
    direto com um serviço interno. Quando SEO ou a primeira carga exigirem SSR, um gate extra
@@ -112,6 +118,7 @@ Separável por construção, granular por critério.
 5. Tenant e identidade vêm da **sessão**, nunca do payload da requisição.
 6. O CI faz deploy por **OIDC**, sem chave de longa duração; actions de terceiros fixadas por
    hash do commit; `permissions:` mínimas.
+   *Verificado por:* `quipu-check actions-pinned`; `quipu pin-actions` faz a fixação.
 7. Dependências varridas, lockfile obrigatório, SBOM gerado; imagens de contêiner mínimas, sem
    root, varridas.
 8. Toda regra de segurança é **medida, não declarada**: um job agendado varre as portas expostas

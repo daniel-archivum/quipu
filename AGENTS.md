@@ -46,4 +46,8 @@ OpenTofu, and an architecture graph that grows with the code. The rules are in
 npm install
 npm test               # every workspace's tests, through Turborepo
 npm run test:changed   # only what the change affected
+npm run test:protected # security boundaries, always
+npm run check          # quipu-check all
 ```
+
+Generators and checks are described in [docs/en/cli.md](docs/en/cli.md).

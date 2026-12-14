@@ -1,0 +1,16 @@
+{
+  "name": "{{name}}",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "quipu": {
+    "kind": "service",
+    "type": "{{type}}"
+  },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "lint": "quipu-node-lint .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "security": "quipu-check secrets --path ."
+  }
+}

@@ -67,7 +67,7 @@ Gates **block by default**. Downgrading a gate to advisory requires an ADR.
 4. **Protected tests** (security boundaries, authorization, frozen contracts) always run,
    outside `--affected`.
 5. A workspace without a `test` task, or with zero tests, fails the PR.
-   *Verified by:* `task-contract` *(planned)*.
+   *Verified by:* `quipu-check task-contract`.
 
 ## 5. Services, not a monolith
 
@@ -80,6 +80,8 @@ Separable by construction, granular by criterion.
 4. Services talk only through **versioned contracts** (OpenAPI for HTTP, AsyncAPI for queues)
    in `packages/contracts`.
 5. No dependency cycles between services.
+   *Verified by (2, 5):* `quipu-check boundaries`, for JavaScript and TypeScript imports and
+   workspace dependencies.
 6. Every service is born with: health check, memory and CPU limits, timeouts shorter than its
    callers', idempotent consumers with retry and dead-letter queue, distributed tracing.
 7. **When to split:** different scaling, failure that must not take the rest down, security or
@@ -94,6 +96,8 @@ Separable by construction, granular by criterion.
      iptables rules and **bypasses ufw/firewalld**; a port published on `0.0.0.0` is exposed
      even with the firewall "closed".
    - SSH by key only, no root login, ideally not public at all (VPN or authenticated tunnel).
+   *Verified by:* `quipu-check compose-ports`; an exception needs `# quipu: public-port ADR-nnnn`
+   on the line, citing an ADR that exists.
 2. **An edge layer between users and infrastructure** whenever possible (Cloudflare,
    CloudFront + WAF, Azure Front Door, Cloud Armor…): TLS, WAF, DDoS protection, rate
    limiting, hidden origin. The origin accepts traffic **only from the edge**; a tunnel with
@@ -102,6 +106,8 @@ Separable by construction, granular by criterion.
    designed to be public go there. Three layers: secret scanning before commit and in CI; an
    allowlist of variables exposed to the frontend; a scan of the built artifact (`dist/`).
    *Why:* `.gitignore` patterns miss real file names; a scanner does not.
+   *Verified by:* `quipu-check secrets` and gitleaks in CI; `quipu-check public-env`;
+   `quipu-check dist-secrets` in every app's `build`.
 4. **Prefer a static SPA** when the product allows: static files on a CDN, no application
    server exposed, no server code where a secret could leak. The frontend never talks directly
    to an internal service. When SEO or first paint requires SSR, an extra gate checks the
@@ -109,6 +115,7 @@ Separable by construction, granular by criterion.
 5. Tenant and identity come from the **session**, never from the request payload.
 6. CI deploys through **OIDC**, without long-lived keys; third-party actions pinned by commit
    hash; minimal `permissions:`.
+   *Verified by:* `quipu-check actions-pinned`; `quipu pin-actions` does the pinning.
 7. Dependencies scanned, lockfile mandatory, SBOM generated; container images minimal, non-root,
    scanned.
 8. Every security rule is **measured, not declared**: a scheduled job scans the exposed ports

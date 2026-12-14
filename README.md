@@ -25,13 +25,15 @@ answers as decisions, and generates a project that already has:
 
 ## Status
 
-**Early design.** What exists today is the set of principles and the decisions behind them. The
-interview, generators, checks and infrastructure modules are being built; the roadmap lives in the
-repository's issues.
+**Early.** What exists today: the principles, the decisions behind them, the generators for
+services, apps, packages, ADRs and business rules, and the checks that enforce the task contract,
+service boundaries and the security baseline. The interview, the infrastructure modules and the
+architecture graph are being built; the roadmap lives in the repository's issues.
 
 ## Start here
 
 - [Principles](docs/en/principles.md): the rules every generated project starts with, and why.
+- [Commands and checks](docs/en/cli.md): the generators and checks that exist today.
 - [Decisions](docs/adr/README.md): why Quipu is built the way it is.
 - [Contributing](CONTRIBUTING.md)
 

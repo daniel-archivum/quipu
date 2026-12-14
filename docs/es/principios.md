@@ -67,7 +67,7 @@ Los gates **bloquean por defecto**. Bajar un gate a "solo avisa" requiere un ADR
 4. Las **pruebas protegidas** (fronteras de seguridad, autorización, contratos congelados) se
    ejecutan siempre, fuera de `--affected`.
 5. Un workspace sin tarea `test`, o con cero pruebas, reprueba el PR.
-   *Verificado por:* `task-contract` *(planificado)*.
+   *Verificado por:* `quipu-check task-contract`.
 
 ## 5. Servicios, no un monolito
 
@@ -81,6 +81,8 @@ Separable por construcción, granular por criterio.
 4. Los servicios se comunican solo mediante **contratos versionados** (OpenAPI para HTTP,
    AsyncAPI para colas) en `packages/contracts`.
 5. Sin dependencias en ciclo entre servicios.
+   *Verificado por (2, 5):* `quipu-check boundaries`, para imports de JavaScript y TypeScript y
+   dependencias entre workspaces.
 6. Todo servicio nace con: health check, límites de memoria y CPU, timeouts menores que los de
    quien lo llama, consumidores idempotentes con reintentos y cola de mensajes muertos, trazas
    distribuidas.
@@ -98,6 +100,8 @@ Separable por construcción, granular por criterio.
      propias reglas de iptables y **pasa por encima de ufw y firewalld**; un puerto publicado en
      `0.0.0.0` queda expuesto aunque el firewall esté "cerrado".
    - SSH solo con clave, sin login de root e, idealmente, no público (VPN o túnel autenticado).
+   *Verificado por:* `quipu-check compose-ports`; una excepción exige `# quipu: public-port ADR-nnnn`
+   en la línea, citando un ADR que exista.
 2. **Una capa de borde entre el usuario y la infraestructura** siempre que sea posible
    (Cloudflare, CloudFront + WAF, Azure Front Door, Cloud Armor…): TLS, WAF, protección DDoS,
    límite de peticiones, origen oculto. El origen acepta tráfico **solo desde el borde**; un
@@ -107,6 +111,8 @@ Separable por construcción, granular por criterio.
    CI; lista permitida de variables expuestas al frontend; escaneo del artefacto generado
    (`dist/`).
    *Por qué:* los patrones de `.gitignore` dejan pasar el nombre real del archivo; el escáner no.
+   *Verificado por:* `quipu-check secrets` y gitleaks en el CI; `quipu-check public-env`;
+   `quipu-check dist-secrets` en el `build` de cada app.
 4. **Prefiera una SPA estática** cuando el producto lo permita: archivos estáticos en una CDN, sin
    servidor de aplicación expuesto, sin código de servidor donde un secreto pueda filtrarse. El
    frontend nunca habla directamente con un servicio interno. Cuando el SEO o la primera carga
@@ -114,6 +120,7 @@ Separable por construcción, granular por criterio.
 5. El tenant y la identidad vienen de la **sesión**, nunca del payload de la petición.
 6. El CI hace deploy mediante **OIDC**, sin claves de larga duración; actions de terceros fijadas
    por hash de commit; `permissions:` mínimas.
+   *Verificado por:* `quipu-check actions-pinned`; `quipu pin-actions` hace la fijación.
 7. Dependencias escaneadas, lockfile obligatorio, SBOM generado; imágenes de contenedor mínimas,
    sin root, escaneadas.
 8. Toda regla de seguridad se **mide, no se declara**: un job programado escanea los puertos

@@ -14,3 +14,4 @@ the old one, and the old one is annotated with a link to its successor.
 | [0004](0004-agents-md-as-canonical-instructions.md) | `AGENTS.md` as the canonical agent instructions | Accepted |
 | [0005](0005-apache-license-and-three-languages.md) | Apache-2.0 and documentation in three languages | Accepted |
 | [0006](0006-reference-external-security-skills.md) | Reference external security skills instead of copying them | Accepted |
+| [0007](0007-own-workflows-pinned-by-tag-until-resolved.md) | Quipu's own workflows pinned by tag until the hashes are resolved | Accepted (temporary) |

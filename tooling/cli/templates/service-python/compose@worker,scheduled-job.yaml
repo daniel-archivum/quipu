@@ -1,0 +1,11 @@
+services:
+  {{name}}:
+    build: .
+    restart: unless-stopped
+    # No ports: this service only makes outbound connections.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: 0.5

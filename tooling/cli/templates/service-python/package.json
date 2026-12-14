@@ -1,0 +1,15 @@
+{
+  "name": "{{name}}",
+  "version": "0.0.0",
+  "private": true,
+  "quipu": {
+    "kind": "service",
+    "type": "{{type}}"
+  },
+  "scripts": {
+    "lint": "quipu-run-python lint",
+    "typecheck": "quipu-run-python typecheck",
+    "test": "quipu-run-python test",
+    "security": "quipu-run-python security"
+  }
+}
