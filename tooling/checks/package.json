@@ -1,0 +1,24 @@
+{
+  "name": "@quipu/checks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Deterministic checks that make Quipu's principles enforceable.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "quipu-check": "bin/quipu-check.mjs"
+  },
+  "quipu": {
+    "kind": "tooling",
+    "protected": true
+  },
+  "scripts": {
+    "lint": "node ../runners/node-lint.mjs .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "security": "node bin/quipu-check.mjs secrets --path ."
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./workspaces": "./src/workspaces.mjs"
+  }
+}

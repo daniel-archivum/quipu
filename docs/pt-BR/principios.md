@@ -66,7 +66,7 @@ Os gates **bloqueiam por padrão**. Rebaixar um gate para "só avisa" exige um A
 4. **Testes protegidos** (fronteiras de segurança, autorização, contratos congelados) rodam
    sempre, fora do `--affected`.
 5. Workspace sem tarefa `test`, ou com zero testes, reprova o PR.
-   *Verificado por:* `task-contract` *(planejado)*.
+   *Verificado por:* `quipu-check task-contract`.
 
 ## 5. Serviços, não um monólito
 
@@ -80,6 +80,8 @@ Separável por construção, granular por critério.
 4. Os serviços conversam só por **contratos versionados** (OpenAPI para HTTP, AsyncAPI para
    filas) em `packages/contracts`.
 5. Sem dependência em ciclo entre serviços.
+   *Verificado por (2, 5):* `quipu-check boundaries`, para imports de JavaScript e TypeScript e
+   dependências entre workspaces.
 6. Todo serviço nasce com: health check, limite de memória e CPU, timeouts menores que os de
    quem o chama, consumidores idempotentes com retentativa e fila de mensagens mortas,
    rastreamento distribuído.
@@ -97,6 +99,8 @@ Separável por construção, granular por critério.
      em `0.0.0.0` fica exposta mesmo com o firewall "fechado".
    - SSH só com chave, sem login de root e, de preferência, não público (VPN ou túnel com
      autenticação).
+   *Verificado por:* `quipu-check compose-ports`; uma exceção exige `# quipu: public-port ADR-nnnn`
+   na linha, citando um ADR que exista.
 2. **Uma camada de borda entre o usuário e a infraestrutura** sempre que possível (Cloudflare,
    CloudFront + WAF, Azure Front Door, Cloud Armor…): TLS, WAF, proteção contra DDoS, limite de
    requisições, origem escondida. A origem aceita tráfego **só da borda**; um túnel sem porta de
@@ -105,6 +109,8 @@ Separável por construção, granular por critério.
    feita para ser pública. Três camadas: varredura de segredos antes do commit e no CI; lista
    permitida das variáveis expostas ao front; varredura do artefato gerado (`dist/`).
    *Por quê:* padrão do `.gitignore` deixa passar o nome real do arquivo; o scanner não.
+   *Verificado por:* `quipu-check secrets` e gitleaks no CI; `quipu-check public-env`;
+   `quipu-check dist-secrets` no `build` de todo app.
 4. **Prefira SPA estática** quando o produto permitir: arquivos estáticos numa CDN, sem servidor
    de aplicação exposto, sem código de servidor onde um segredo possa vazar. O front nunca fala
    direto com um serviço interno. Quando SEO ou a primeira carga exigirem SSR, um gate extra
@@ -112,6 +118,7 @@ Separável por construção, granular por critério.
 5. Tenant e identidade vêm da **sessão**, nunca do payload da requisição.
 6. O CI faz deploy por **OIDC**, sem chave de longa duração; actions de terceiros fixadas por
    hash do commit; `permissions:` mínimas.
+   *Verificado por:* `quipu-check actions-pinned`; `quipu pin-actions` faz a fixação.
 7. Dependências varridas, lockfile obrigatório, SBOM gerado; imagens de contêiner mínimas, sem
    root, varridas.
 8. Toda regra de segurança é **medida, não declarada**: um job agendado varre as portas expostas
@@ -144,3 +151,61 @@ Separável por construção, granular por critério.
 4. A entrevista e os geradores são uma **CLI**; as skills dos agentes só conduzem a CLI.
 5. **Nenhuma regra depende de hook de agente.** Os gates moram nos hooks do git e no CI; hooks de
    agente são aceleradores opcionais.
+
+## 9. A documentação de arquitetura cresce com o código
+
+Nenhuma ferramenta pronta garante isso: ferramentas de IA conseguem rascunhar a atualização, e
+documentação gerada pode ser comparada no CI, mas nada bloqueia o merge quando a documentação
+escrita à mão fica para trás. O Quipu faz isso com um mapa e um gate.
+
+1. Todo documento de arquitetura está num **mapa de documentação** com o código que ele descreve.
+   `quipu new service` e `quipu new app` criam o documento e a entrada no mapa.
+   *Verificado por:* `quipu-check docs-map`: todo documento existe, todo glob ainda casa com um
+   arquivo, todo serviço e app está descrito.
+2. Em todo pull request, o check **Docs** lista os documentos cujo código mudou. Cada um é
+   atualizado no mesmo PR, ou mantido de propósito com uma linha na descrição do PR:
+   `docs-unchanged: <documento> — <motivo>`. Sem uma das duas, o merge fica bloqueado.
+   *Por quê:* sem o motivo, quem revisa não distingue "decidiu não atualizar" de "não viu".
+   *Verificado por:* `quipu-check docs-drift`, com um comentário fixo no PR.
+3. As referências a código (`caminho`, `caminho:linha`, `caminho::simbolo`) resolvem. Prefira
+   `caminho::simbolo`: as linhas se deslocam e a referência continua "resolvendo" no lugar errado.
+   *Verificado por:* `quipu-check doc-refs`.
+4. **Check verde não é revisão feita.** O check compara caminhos, não significado. Antes de
+   fechar o PR, releia o fluxo procurando afirmações de estado ("ainda não", "hoje é zero") e
+   contratos que a mudança tornou ambíguos.
+5. Um agente pode rascunhar as atualizações (skill `docs-update`), mas quem decide é uma pessoa.
+
+## 10. O manual do usuário faz parte do produto
+
+1. Toda funcionalidade que o usuário vê está registrada em `product/features.json` com
+   `"audience": "user"` e tem uma **seção do manual** em cada idioma do manual. O
+   `quipu new feature` cria as duas coisas.
+   *Verificado por:* `quipu-check manual-coverage`: funcionalidade nova sem seção bloqueia; a que
+   já estava sem seção antes da mudança só gera aviso.
+2. Cada seção está ligada ao código que descreve, e o mesmo gate Docs pede que ela seja
+   atualizada ou justificada quando esse código muda.
+3. É escrito para quem usa o produto: o que é; cenários com pré-condições por extenso, passo a
+   passo e resultado esperado; alertas; solução de problemas. Sem código e sem jargão técnico.
+   *Verificado por:* `quipu-check manual-style`.
+4. **Alertas** são comportamento intencional. Um defeito real nunca é alerta: vai para
+   **Solução de problemas** e vira uma issue. *Por quê:* avisar todo usuário sobre um bug que ele
+   talvez nunca encontre faz o produto parecer menos confiável do que é.
+5. Uma seção por funcionalidade, com front matter, para que uma pessoa ou um assistente que
+   responde dúvidas busque exatamente a seção de que precisa.
+
+## 11. Repositórios existentes adotam em degraus
+
+Regra que reprova no primeiro dia é desligada no segundo. Um repositório que já tem código adota o
+Quipu sem mover esse código ([ADR-0010](../adr/0010-adopt-existing-repositories-with-a-baseline.md)).
+
+1. A adoção **não altera código existente**: acrescenta arquivos, um bloco marcado nas instruções
+   para agentes e um manifesto que permite desfazê-la com exatidão. *Verificado por:*
+   `quipu adopt --undo`.
+2. O que os arquivos afirmam vira configuração; o que o Quipu deduz vira **pergunta** para uma
+   pessoa. *Por quê:* uma dedução errada gravada como configuração é um fato errado em que todos
+   confiam.
+3. Os problemas de hoje vão para uma **linha de base**: eles avisam, um problema novo bloqueia. A
+   linha de base **só encolhe**. *Verificado por:* `quipu-check baseline`, que bloqueia um item
+   acrescentado sem ADR.
+4. Cada **nível** de adoção (observar, proteger o novo, documentação viva, completo) é um ADR do
+   projeto. O nível 3 é o mesmo gate de um projeto que nasceu com o Quipu.

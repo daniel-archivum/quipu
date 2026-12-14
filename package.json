@@ -11,13 +11,16 @@
     "tooling/*"
   ],
   "scripts": {
+    "check": "quipu-check all",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:changed": "turbo run test --affected",
     "test:integration": "turbo run test:integration",
+    "test:protected": "quipu test-protected",
     "security": "turbo run security",
-    "build": "turbo run build"
+    "build": "turbo run build",
+    "quipu": "quipu"
   },
   "devDependencies": {
     "turbo": "^2.11.14"

@@ -28,14 +28,19 @@ registra las respuestas como decisiones y genera un proyecto que ya tiene:
 
 ## Estado
 
-**Diseño inicial.** Lo que existe hoy son los principios y las decisiones detrás de ellos. La
-entrevista, los generadores, los checks y los módulos de infraestructura se están construyendo;
-el roadmap vive en las issues del repositorio.
+**Inicio.** Lo que existe hoy: los principios, las decisiones detrás de ellos, los generadores de
+servicios, apps, paquetes, ADRs y reglas de negocio, y los checks que hacen cumplir el contrato
+de tareas, las fronteras entre servicios y la base de seguridad, y `quipu adopt`, que aplica todo
+esto a un repositorio que ya tiene código, con una línea base para que solo los problemas nuevos
+bloqueen. La entrevista, los módulos de
+infraestructura y el grafo de la arquitectura se están construyendo; el roadmap vive en las
+issues del repositorio.
 
 ## Empiece aquí
 
 - [Principios](docs/es/principios.md): las reglas con las que comienza todo proyecto generado, y
   por qué.
+- [Comandos y checks](docs/es/cli.md): los generadores y checks que ya existen.
 - [Decisiones](docs/adr/README.md) (en inglés): por qué Quipu está construido así.
 - [Cómo contribuir](CONTRIBUTING.md) (en inglés)
 

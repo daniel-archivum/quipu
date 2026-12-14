@@ -28,6 +28,9 @@ OpenTofu, and an architecture graph that grows with the code. The rules are in
    is compatible with Apache-2.0
    ([ADR-0006](docs/adr/0006-reference-external-security-skills.md)).
 8. **No secret in the repository**, not even in examples: use obviously fake values.
+9. **Documentation moves with the code.** When the Docs check lists a document, update it in the
+   same PR or justify it in the PR description (`docs-unchanged: <document> — <reason>`), after
+   opening and reading it. The skill `.agents/skills/docs-update` has the steps.
 
 ## Layout
 
@@ -46,4 +49,8 @@ OpenTofu, and an architecture graph that grows with the code. The rules are in
 npm install
 npm test               # every workspace's tests, through Turborepo
 npm run test:changed   # only what the change affected
+npm run test:protected # security boundaries, always
+npm run check          # quipu-check all
 ```
+
+Generators and checks are described in [docs/en/cli.md](docs/en/cli.md).

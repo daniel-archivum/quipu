@@ -1,0 +1,22 @@
+{
+  "name": "@quipu/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Quipu's command line: generators for services, apps, packages, ADRs and business rules.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "quipu": "bin/quipu.mjs"
+  },
+  "quipu": {
+    "kind": "tooling"
+  },
+  "scripts": {
+    "lint": "node ../runners/node-lint.mjs .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "security": "node ../checks/bin/quipu-check.mjs secrets --path ."
+  },
+  "dependencies": {
+    "@quipu/checks": "*"
+  }
+}

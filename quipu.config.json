@@ -1,0 +1,11 @@
+{
+  "adrDir": "docs/adr",
+  "language": "en",
+  "checks": {
+    "actions-pinned": { "level": "warn", "adr": "0007" }
+  },
+  "docs": {
+    "architectureDir": "docs/architecture",
+    "maps": { "architecture": "docs/_meta/map.yaml", "manual": "docs/_meta/no-manual.yaml" }
+  }
+}
